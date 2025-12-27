@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Select Avatar</title>
+<link rel="stylesheet" href="css/global.css">
+<link rel="stylesheet" href="css/avatar.css">
+</head>
+<body>
+<video id="bgVideo" autoplay muted loop>
+  <source src="assets/videos/avatar.mp4">
+</video>
+<div class="video-overlay"></div>
+<h2>Select Your Companion</h2>
+<div class="avatar-scroll-wrapper">
+  <div id="avatar-grid" class="avatar-grid"></div>
+</div>
+<p class="hint">Scroll sideways to see more avatars →</p>
+<button id="nextBtn" disabled>Next</button>
+<script src="js/avatar.js"></script>
+</body>
+<style>
+  /* Avatar grid container */
+/* Grid container */
+/* Center the whole content */
+body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+  background: url('assets/videos/avatar-bg.png') no-repeat center center / cover;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Title */
+h2 {
+  text-align: center;
+  font-size: 2rem;
+  font-weight: 700;
+  color: white;
+  margin-bottom: 2rem;
+}
+
+/* Grid container */
+.avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  justify-items: center;
+  align-items: center;
+}
+
+/* Individual avatars */
+.avatar {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid transparent;
+  cursor: pointer;
+  transition: transform 0.3s ease, border 0.3s ease, box-shadow 0.3s ease;
+}
+
+.avatar:hover {
+  transform: scale(1.15);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+
+.avatar.selected {
+  border-color: #14b8a6;
+  box-shadow: 0 0 20px rgba(20,184,166,0.6);
+}
+
+/* Avatar name below image */
+.avatar-wrapper {
+  text-align: center;
+  margin-top: 0.5rem;
+  color: white;
+  font-weight: 500;
+}
+
+/* Next button */
+#nextBtn {
+  margin-top: 3rem;
+  background: #14b8a6;
+  color: white;
+  padding: 0.75rem 2rem;
+  border-radius: 50px;
+  border: none;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+
+#nextBtn:disabled {
+  background: #a5f3fc;
+  cursor: not-allowed;
+}
+
+#nextBtn:hover:not(:disabled) {
+  transform: scale(1.05);
+  background: #0f766e;
+}
+
+</style>
+</html>

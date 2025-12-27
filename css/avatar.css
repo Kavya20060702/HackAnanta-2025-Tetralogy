@@ -1,0 +1,17 @@
+h2{text-align:center;margin-top:30px;}
+.avatar-scroll-wrapper{overflow-x:auto;padding:30px;}
+.avatar-grid{display:flex;gap:24px;width:max-content;}
+.avatar{width:110px;border-radius:50%;cursor:pointer;flex-shrink:0;}
+.avatar:hover{transform:scale(1.12);}
+.avatar.selected{outline:4px solid var(--purple);}
+#nextBtn{
+display:block;
+margin:30px auto;
+padding:18px 44px;
+font-size:1.2rem;
+border-radius:30px;
+background:var(--purple);
+color:white;
+border:none;
+}
+.hint{text-align:center;opacity:.6;}

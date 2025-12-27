@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SafeHaven Chat - Your Supportive AI Friend</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Font -->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    
+    .typing-dot {
+      width: 6px;
+      height: 6px;
+      background: #64748b;
+      border-radius: 50%;
+      animation: typing 1.4s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typing {
+      0%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-5px); }
+    }
+    
+    .animate-fadeIn {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+
+<body class="overflow-hidden bg-black">
+
+<!-- 🎥 Background Videos (Preserved) -->
+<video id="videoA" autoplay muted playsinline
+  class="fixed inset-0 w-full h-full object-cover -z-20 opacity-100 transition-opacity duration-1000"></video>
+
+<video id="videoB" autoplay muted playsinline
+  class="fixed inset-0 w-full h-full object-cover -z-20 opacity-0 transition-opacity duration-1000"></video>
+
+<div class="fixed inset-0 bg-black/40 -z-10"></div>
+
+<!-- 🆘 Emergency Button -->
+<button onclick="triggerEmergency()"
+  class="fixed top-5 right-5 z-50 bg-red-600 hover:bg-red-700
+         text-white px-5 py-3 rounded-full shadow-xl flex items-center gap-2 transition-all active:scale-95">
+  <i data-lucide="alert-triangle"></i>
+  Emergency
+</button>
+
+<!-- 💬 Chat Container -->
+<div class="min-h-screen flex items-center justify-center p-4">
+  <div class="w-full max-w-2xl h-[90vh] bg-white/70 backdrop-blur-2xl
+                rounded-[2.5rem] shadow-2xl flex flex-col overflow-hidden border border-white/20">
+
+    <!-- Header -->
+    <header class="px-8 py-6 flex items-center justify-between border-b border-black/5 bg-white/30">
+      <div class="flex items-center gap-4">
+        <div class="relative">
+            <img id="avatar-img"
+                 class="w-14 h-14 rounded-2xl object-cover border border-white/40 shadow">
+            <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full"></div>
+        </div>
+        <div>
+          <h2 class="font-bold text-lg text-slate-800">SafeHaven</h2>
+          <p id="status-text" class="text-sm text-purple-600">You are not alone</p>
+        </div>
+      </div>
+
+      <button id="toggle-voice"
+        class="p-3 bg-purple-100 text-purple-700 rounded-full hover:bg-purple-200 transition-colors">
+        <i id="voice-icon" data-lucide="volume-2"></i>
+      </button>
+    </header>
+
+    <!-- Messages Area -->
+    <div id="messages"
+      class="flex-1 overflow-y-auto p-8 space-y-6 bg-transparent">
+    </div>
+
+    <!-- Typing Indicator -->
+    <div id="typing-indicator" class="px-8 py-2 hidden">
+        <div class="flex items-center gap-2 text-slate-500 text-xs italic">
+            <div class="flex gap-1">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+            SafeHaven is listening...
+        </div>
+    </div>
+
+    <!-- Input Area -->
+    <form id="chat-form"
+      class="p-6 border-t border-black/5 flex items-center gap-4 bg-white/40">
+      <input id="user-input"
+        class="flex-1 px-6 py-4 rounded-full border border-white/50 bg-white/60
+               focus:outline-none focus:ring-2 focus:ring-purple-400 transition-all placeholder-slate-500"
+        placeholder="Share what's on your mind…"
+        autocomplete="off" />
+      <button type="submit" class="p-4 bg-purple-600 hover:bg-purple-700 text-white rounded-full shadow-lg shadow-purple-200 transition-all active:scale-95">
+        <i data-lucide="send"></i>
+      </button>
+    </form>
+
+  </div>
+</div>
+
+<script>
+lucide.createIcons();
+
+// --- PRESERVED AVATAR & VIDEO LOGIC ---
+const botAvatar = localStorage.getItem("avatar") || "assets/avatars/a1.png";
+document.getElementById("avatar-img").src = botAvatar;
+
+const videoList = [
+  "assets/videos/anxiety.mp4",
+  "assets/videos/calm.mp4",
+  "assets/videos/crisis.mp4",
+  "assets/videos/happiness.mp4",
+  "assets/videos/neutral.mp4",
+  "assets/videos/sadness.mp4"
+];
+
+const videoA = document.getElementById("videoA");
+const videoB = document.getElementById("videoB");
+let activeVideo = videoA;
+let inactiveVideo = videoB;
+let videoIndex = 0;
+
+function initVideos() {
+    activeVideo.src = videoList[videoIndex];
+    activeVideo.play().catch(e => console.log("Autoplay blocked"));
+    activeVideo.onended = playNext;
+}
+
+function playNext() {
+  videoIndex = (videoIndex + 1) % videoList.length;
+  inactiveVideo.src = videoList[videoIndex];
+  inactiveVideo.play();
+
+  inactiveVideo.classList.replace("opacity-0", "opacity-100");
+  activeVideo.classList.replace("opacity-100", "opacity-0");
+
+  setTimeout(() => {
+    activeVideo.pause();
+    [activeVideo, inactiveVideo] = [inactiveVideo, activeVideo];
+    activeVideo.onended = playNext;
+  }, 1000);
+}
+initVideos();
+
+// --- API CONFIGURATION ---
+const apiKey = "AIzaSyBpcxhvCPku4kD6tIcyKZMtu4LDudubqww"; // Provided at runtime
+const modelId = "gemini-2.5-flash-preview-09-2025";
+const systemPrompt = `You are "SafeHaven," a compassionate, wise, and supportive therapist-friend. 
+Your goal is to provide a safe space for users to express their feelings. 
+Guidelines:
+1. Be empathetic and non-judgmental.
+2. Use a warm, conversational, and "human-like" tone.
+3. Don't just give advice; ask gentle, clarifying questions.
+4. If a user mentions self-harm, prioritize safety and suggest resources gently.
+5. Keep responses concise (2-4 sentences).
+6. Use "I" statements and validation.`;
+
+let isVoiceEnabled = true;
+let chatHistory = [];
+
+const messagesContainer = document.getElementById("messages");
+const chatForm = document.getElementById("chat-form");
+const userInput = document.getElementById("user-input");
+const statusText = document.getElementById("status-text");
+const typingIndicator = document.getElementById("typing-indicator");
+
+// --- UTILS ---
+function addMessage(text, role) {
+  const wrap = document.createElement("div");
+  wrap.className = `flex items-end gap-3 ${role === "user" ? "justify-end" : "justify-start"} animate-fadeIn`;
+  const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+  if (role === "bot") {
+    wrap.innerHTML = `
+      <img src="${botAvatar}" class="w-9 h-9 rounded-full shadow shrink-0 border border-white/50">
+      <div class="flex flex-col gap-1 max-w-[80%]">
+        <div class="bg-white/80 backdrop-blur-md text-slate-800 px-5 py-3 rounded-2xl rounded-bl-none shadow-sm text-sm leading-relaxed border border-white/20">
+          ${text.replace(/\n/g, '<br>')}
+        </div>
+        <span class="text-[10px] text-slate-500 ml-1 font-medium">${time}</span>
+      </div>`;
+  } else {
+    wrap.innerHTML = `
+      <div class="flex flex-col gap-1 items-end max-w-[80%]">
+        <div class="bg-purple-600 text-white px-5 py-3 rounded-2xl rounded-br-none shadow-md text-sm leading-relaxed">
+          ${text}
+        </div>
+        <span class="text-[10px] text-slate-500 mr-1 font-medium">${time}</span>
+      </div>`;
+  }
+
+  messagesContainer.appendChild(wrap);
+  messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+function speak(text) {
+  if (!isVoiceEnabled) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.rate = 0.95;
+  window.speechSynthesis.speak(utter);
+}
+
+// --- API LOGIC ---
+async function fetchGeminiResponse(userQuery) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${apiKey}`;
+  
+  chatHistory.push({ role: "user", parts: [{ text: userQuery }] });
+
+  const payload = {
+    contents: chatHistory,
+    systemInstruction: { parts: [{ text: systemPrompt }] }
+  };
+
+  let delay = 1000;
+  for (let i = 0; i < 5; i++) {
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        const botText = data.candidates?.[0]?.content?.parts?.[0]?.text || "I'm listening. Tell me more.";
+        chatHistory.push({ role: "model", parts: [{ text: botText }] });
+        return botText;
+      }
+      if (response.status === 429) {
+        await new Promise(r => setTimeout(r, delay));
+        delay *= 2;
+        continue;
+      }
+      throw new Error("API Error");
+    } catch (err) {
+      if (i === 4) throw err;
+      await new Promise(r => setTimeout(r, delay));
+      delay *= 2;
+    }
+  }
+}
+
+// --- EVENT HANDLERS ---
+chatForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const text = userInput.value.trim();
+  if (!text) return;
+
+  userInput.value = "";
+  addMessage(text, "user");
+  
+  typingIndicator.classList.remove("hidden");
+  statusText.innerText = "Listening...";
+  messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+  try {
+    const response = await fetchGeminiResponse(text);
+    typingIndicator.classList.add("hidden");
+    statusText.innerText = "Online";
+    addMessage(response, "bot");
+    speak(response);
+  } catch (error) {
+    typingIndicator.classList.add("hidden");
+    statusText.innerText = "Connection issue";
+    addMessage("I'm having a little trouble connecting right now, but I'm still here for you. Please try saying that again.", "bot");
+  }
+});
+
+document.getElementById("toggle-voice").onclick = () => {
+  isVoiceEnabled = !isVoiceEnabled;
+  const icon = document.getElementById("voice-icon");
+  icon.setAttribute("data-lucide", isVoiceEnabled ? "volume-2" : "volume-x");
+  lucide.createIcons();
+};
+
+function triggerEmergency() {
+  // Confirmation removed for immediate access
+  window.location.href = "emergency.html"; 
+}
+
+// Welcome
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    const welcome = "Hi there. I'm SafeHaven. I'm so glad you're here. How are you feeling today?";
+    addMessage(welcome, "bot");
+    speak(welcome);
+  }, 1000);
+});
+</script>
+
+</body>
+</html>

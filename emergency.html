@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Emergency Support</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+  </style>
+</head>
+
+<body class="bg-red-50 min-h-screen flex items-center justify-center">
+
+  <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 text-center">
+
+    <!-- Icon -->
+    <div class="mx-auto mb-6 w-20 h-20 rounded-full bg-red-100 flex items-center justify-center">
+      🚨
+    </div>
+
+    <!-- Title -->
+    <h1 class="text-2xl font-bold text-red-600 mb-2">
+      Emergency Support
+    </h1>
+
+    <p class="text-gray-600 mb-6">
+      This is a demo emergency page.  
+      If this were real, you could contact help immediately.
+    </p>
+
+    <!-- Fake Phone Number -->
+    <div class="bg-gray-100 rounded-2xl py-4 mb-6">
+      <p class="text-sm text-gray-500">Emergency Phone Number</p>
+      <p class="text-3xl font-bold tracking-widest text-gray-800">
+        999‑888‑7777
+      </p>
+    </div>
+
+    <!-- Fake Call Button -->
+    <button
+      onclick="fakeCall()"
+      class="w-full bg-red-600 hover:bg-red-700 text-white py-4 rounded-full font-semibold text-lg transition">
+      📞 Call Now
+    </button>
+
+    <!-- Back Button -->
+    <button
+      onclick="goBack()"
+      class="mt-4 w-full bg-gray-200 hover:bg-gray-300 text-gray-700 py-3 rounded-full transition">
+      Go Back
+    </button>
+
+    <p class="text-xs text-gray-400 mt-6">
+      ⚠️ Demo only — no real call will be made
+    </p>
+  </div>
+
+  <script>
+    function fakeCall() {
+      alert(
+        "Demo Mode:\n\nThis would normally open the phone dialer.\nNo real call is being placed."
+      );
+    }
+
+    function goBack() {
+      window.history.back();
+    }
+  </script>
+
+</body>
+</html>

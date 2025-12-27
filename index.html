@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SafeHaven</title>
+<link rel="stylesheet" href="css/global.css">
+<link rel="stylesheet" href="css/landing.css">
+<style>
+  body, html { margin: 0; padding: 0; height: 100%; }
+  video { position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+  .video-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); z-index:0; }
+  .overlay { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; color: white; text-align: center; }
+  .auth-container { display: none; background: rgba(255,255,255,0.9); color: black; padding: 2rem; border-radius: 12px; width: 90%; max-width: 400px; text-align: center; }
+  .auth-container input { width: 100%; padding: 0.5rem; margin: 0.5rem 0; border-radius: 6px; border: 1px solid #ccc; }
+  .auth-container button { width: 100%; padding: 0.5rem; margin-top: 1rem; border-radius: 6px; border: none; cursor: pointer; }
+  .login-btn { background: #dd3bf6; color: white; }
+  .signup-btn { background: #ab10b9; color: white; }
+  .toggle-link { margin-top: 1rem; cursor: pointer; color: #3b82f6; text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<video autoplay muted loop>
+  <source src="assets/videos/landing.mp4" type="video/mp4">
+</video>
+<div class="video-overlay"></div>
+
+<div class="overlay" id="entryScreen">
+  <h1>SafeHaven</h1>
+  <p>a home within your soul</p>
+  <button id="enterBtn">Enter SafeHaven</button>
+</div>
+
+<!-- Auth Container -->
+<div class="overlay">
+  <div class="auth-container" id="authContainer">
+
+    <!-- Login Form -->
+    <div id="loginForm">
+      <h2>Login</h2>
+      <input type="email" placeholder="Email">
+      <input type="password" placeholder="Password">
+      <button class="login-btn" id="loginBtn">Login</button>
+      <p class="toggle-link" id="showSignup">New user? Signup here</p>
+    </div>
+
+    <!-- Signup Form -->
+    <div id="signupForm" style="display:none;">
+      <h2>Signup</h2>
+      <input type="text" placeholder="Name">
+      <input type="email" placeholder="Email">
+      <input type="password" placeholder="Password">
+      <input type="password" placeholder="Confirm Password">
+      <button class="signup-btn" id="signupBtn">Signup</button>
+      <p class="toggle-link" id="showLogin">Already have an account? Login</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const enterBtn = document.getElementById('enterBtn');
+  const entryScreen = document.getElementById('entryScreen');
+  const authContainer = document.getElementById('authContainer');
+  const loginForm = document.getElementById('loginForm');
+  const signupForm = document.getElementById('signupForm');
+  const showSignup = document.getElementById('showSignup');
+  const showLogin = document.getElementById('showLogin');
+
+  // Show login page after Enter SafeHaven
+  enterBtn.addEventListener('click', () => {
+    entryScreen.style.display = 'none';
+    authContainer.style.display = 'block';
+    loginForm.style.display = 'block';
+    signupForm.style.display = 'none';
+  });
+
+  // Toggle to Signup
+  showSignup.addEventListener('click', () => {
+    loginForm.style.display = 'none';
+    signupForm.style.display = 'block';
+  });
+
+  // Toggle to Login
+  showLogin.addEventListener('click', () => {
+    signupForm.style.display = 'none';
+    loginForm.style.display = 'block';
+  });
+
+  // Directly go to next page
+  document.getElementById('loginBtn').addEventListener('click', () => {
+    location.href = 'avatar.html';
+  });
+
+  document.getElementById('signupBtn').addEventListener('click', () => {
+    location.href = 'avatar.html';
+  });
+</script>
+
+</body>
+</html>
